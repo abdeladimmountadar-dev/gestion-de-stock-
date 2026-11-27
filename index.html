@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REBELLE BY SAFAA — Gestion de boutique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="login">
+  <form class="login-box" id="loginForm" autocomplete="off">
+    <div class="brand">REBELLE<small>BY SAFAA</small></div>
+    <p>Connectez-vous pour gérer votre boutique.</p>
+    <label for="lUser">Nom d'utilisateur</label>
+    <input id="lUser" required>
+    <label for="lPass">Mot de passe</label>
+    <div class="pw"><input id="lPass" type="password" required><button type="button" id="togglePw">Afficher</button></div>
+    <div class="err" id="lErr"></div>
+    <button class="btn primary block">Se connecter</button>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">REBELLE<small>BY SAFAA</small></div>
+    <nav class="nav" id="nav">
+      <button data-page="dashboard" class="active">📊 Tableau de bord</button>
+      <button data-page="products">👗 Produits</button>
+      <button data-page="stock">📦 Stock</button>
+      <button data-page="sales">🛒 Ventes & clients</button>
+      <button data-page="history">🧾 Historique</button>
+      <button data-page="returns">↩️ Retours</button>
+      <button data-page="reports">📈 Rapports</button>
+      <button data-page="settings">⚙️ Paramètres</button>
+    </nav>
+    <button class="btn logout" id="logoutBtn" style="background:none;padding:12px 14px;text-align:left;border:0;font-weight:600">⏻ Déconnexion</button>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="burger" id="burger" aria-label="Menu">☰</button>
+        <h1 id="pageTitle">Tableau de bord</h1>
+      </div>
+      <div class="date" id="todayDate"></div>
+    </div>
+
+    <!-- Dashboard -->
+    <section class="page active" id="p-dashboard">
+      <div class="grid stats" id="dashStats"></div>
+      <div class="grid cols2">
+        <div class="card"><h3>Ventes par catégorie</h3><div class="chartbox"><canvas id="donut"></canvas></div></div>
+        <div class="card"><h3>Comparaison mensuelle des ventes</h3><div id="monthly"></div></div>
+      </div>
+      <div class="grid cols2">
+        <div class="card"><h3>Ventes récentes</h3><div id="recentSales"></div></div>
+        <div class="card"><h3>⚠️ Alertes de stock faible</h3><div id="dashLow"></div></div>
+        <div class="card"><h3>Produits les plus vendus</h3><div id="bestSellers"></div></div>
+        <div class="card"><h3>Produits à rotation lente</h3><div id="slowMovers"></div></div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section class="page" id="p-products">
+      <div class="card">
+        <div class="toolbar">
+          <input id="prodSearch" placeholder="Rechercher un produit…">
+          <select id="prodCat"></select>
+          <button class="btn primary" id="addProductBtn">+ Ajouter un produit</button>
+        </div>
+        <div class="tw"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Couleur</th><th>Prix d'achat</th><th>Prix de vente</th><th>Qté</th><th>Valeur stock</th><th>Marge</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Stock -->
+    <section class="page" id="p-stock">
+      <div class="grid cols2">
+        <div class="card">
+          <h3>Mouvement de stock</h3>
+          <form id="stockForm">
+            <label>Produit</label><select id="sProd" required></select>
+            <div class="row2">
+              <div><label>Type</label><select id="sType"><option value="entree">Entrée</option><option value="sortie">Sortie</option><option value="ajustement">Ajustement (nouvelle quantité)</option></select></div>
+              <div><label>Quantité</label><input id="sQty" type="number" min="0" step="1" required></div>
+            </div>
+            <div class="row2">
+              <div><label>Date</label><input id="sDate" type="date" required></div>
+              <div><label>Note</label><input id="sNote" placeholder="Facultatif"></div>
+            </div>
+            <button class="btn primary block">Enregistrer le mouvement</button>
+          </form>
+        </div>
+        <div class="card"><h3>⚠️ Stock faible</h3><div id="stockLow"></div></div>
+      </div>
+      <div class="card"><h3>Historique des mouvements</h3>
+        <div class="tw"><table><thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th><th>Stock après</th><th>Note</th><th></th></tr></thead><tbody id="moveBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Sales -->
+    <section class="page" id="p-sales">
+      <div class="grid sales-layout">
+        <div class="card">
+          <h3>Nouvelle vente</h3>
+          <div class="toolbar">
+            <select id="cProd"></select>
+            <input id="cQty" type="number" min="1" value="1" style="max-width:90px;flex:none">
+            <button class="btn teal" id="addCartBtn">Ajouter au panier</button>
+          </div>
+          <div class="tw"><table><thead><tr><th>Produit</th><th>Qté</th><th>Prix unitaire</th><th>Total</th><th></th></tr></thead><tbody id="cartBody"></tbody></table></div>
+          <div class="row2" style="margin-top:14px">
+            <div><label>Client (facultatif)</label><select id="cClient"></select></div>
+            <div><label>Date de vente</label><input id="cDate" type="date"></div>
+          </div>
+          <div class="list-item" style="margin-top:10px"><span>Total</span><b id="cartTotal">0,00 DH</b></div>
+          <div class="list-item"><span>Bénéfice</span><b id="cartProfit" class="pos">0,00 DH</b></div>
+          <button class="btn primary block" id="confirmSaleBtn">Confirmer la vente</button>
+        </div>
+        <div class="card">
+          <div class="inline" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Clients</h3><button class="btn sm primary" id="addClientBtn">+ Client</button></div>
+          <div id="clientList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="page" id="p-history">
+      <div class="card"><div class="tw"><table><thead><tr><th>Date</th><th>Client</th><th>Produits</th><th>Qté</th><th>Total</th><th>Bénéfice</th><th></th></tr></thead><tbody id="histBody"></tbody></table></div></div>
+    </section>
+
+    <!-- Returns -->
+    <section class="page" id="p-returns">
+      <div class="grid cols2">
+        <div class="card">
+          <h3>Nouveau retour d'article</h3>
+          <form id="retForm">
+            <label>Vente concernée</label><select id="retSale"></select>
+            <div id="retItems" style="margin-top:12px"></div>
+            <div class="row2">
+              <div><label>Date du retour</label><input id="retDate" type="date"></div>
+              <div><label>Motif</label><input id="retReason" placeholder="Ex : taille, défaut…"></div>
+            </div>
+            <div class="list-item" style="margin-top:12px"><span>Montant remboursé</span><b id="retRefund" class="neg">0,00 DH</b></div>
+            <button class="btn primary block">Valider le retour</button>
+          </form>
+        </div>
+        <div class="card"><h3>Résumé des retours</h3><div id="retSummary"></div></div>
+      </div>
+      <div class="card"><h3>Historique des retours</h3>
+        <div class="tw"><table><thead><tr><th>Date</th><th>Client</th><th>Articles</th><th>Remboursé</th><th>Motif</th><th></th></tr></thead><tbody id="retBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section class="page" id="p-reports">
+      <div class="card" style="margin-bottom:16px">
+        <div class="toolbar">
+          <select id="rPeriod"><option value="day">Aujourd'hui</option><option value="week">7 derniers jours</option><option value="month" selected>Ce mois</option><option value="custom">Période personnalisée</option></select>
+          <input id="rFrom" type="date"><input id="rTo" type="date">
+          <button class="btn primary" id="pdfBtn">Exporter en PDF</button>
+        </div>
+        <h3 id="rTitle"></h3>
+      </div>
+      <div class="grid stats" id="rStats"></div>
+      <div class="grid cols2">
+        <div class="card"><h3>Produits les plus vendus</h3><div id="rBest"></div></div>
+        <div class="card"><h3>Produits à rotation lente</h3><div id="rSlow"></div></div>
+      </div>
+      <div class="card"><h3>Ventes de la période</h3><div class="tw"><table><thead><tr><th>Date</th><th>Client</th><th>Total</th><th>Bénéfice</th></tr></thead><tbody id="rSales"></tbody></table></div></div>
+    </section>
+
+    <!-- Settings -->
+    <section class="page" id="p-settings">
+      <div class="grid cols2">
+        <div class="card"><h3>Catégories</h3>
+          <div class="inline"><input id="newCat" placeholder="Nouvelle catégorie"><button class="btn primary" id="addCatBtn">Ajouter</button></div>
+          <div class="chips" id="catChips"></div></div>
+        <div class="card"><h3>Couleurs</h3>
+          <div class="inline"><input id="newColor" placeholder="Nouvelle couleur"><button class="btn primary" id="addColorBtn">Ajouter</button></div>
+          <div class="chips" id="colorChips"></div></div>
+      </div>
+      <div class="card"><h3>Sauvegarde des données</h3>
+        <div class="toolbar">
+          <button class="btn teal" id="exportBtn">Exporter la sauvegarde (JSON)</button>
+          <button class="btn" id="importBtn">Importer une sauvegarde</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+          <button class="btn danger" id="resetBtn">Réinitialiser toutes les données</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal"><div class="mbox"><h3 id="mTitle"></h3><div id="mBody"></div></div></div>
+<div id="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
